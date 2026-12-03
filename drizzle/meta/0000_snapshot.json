@@ -1,0 +1,1354 @@
+{
+  "id": "720be078-dc73-4267-b68b-31a16dcd2343",
+  "prevId": "00000000-0000-0000-0000-000000000000",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.ballot_selections": {
+      "name": "ballot_selections",
+      "schema": "",
+      "columns": {
+        "round_id": {
+          "name": "round_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ballot_id": {
+          "name": "ballot_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "option_id": {
+          "name": "option_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "ballot_selections_round_option_idx": {
+          "name": "ballot_selections_round_option_idx",
+          "columns": [
+            {
+              "expression": "round_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "option_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "ballot_selections_ballot_fk": {
+          "name": "ballot_selections_ballot_fk",
+          "tableFrom": "ballot_selections",
+          "tableTo": "ballots",
+          "columnsFrom": [
+            "round_id",
+            "ballot_id"
+          ],
+          "columnsTo": [
+            "round_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "ballot_selections_option_fk": {
+          "name": "ballot_selections_option_fk",
+          "tableFrom": "ballot_selections",
+          "tableTo": "round_options",
+          "columnsFrom": [
+            "round_id",
+            "option_id"
+          ],
+          "columnsTo": [
+            "round_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "ballot_selections_ballot_id_option_id_pk": {
+          "name": "ballot_selections_ballot_id_option_id_pk",
+          "columns": [
+            "ballot_id",
+            "option_id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.ballots": {
+      "name": "ballots",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "round_id": {
+          "name": "round_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "participant_id": {
+          "name": "participant_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "revision": {
+          "name": "revision",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "ballots_participant_fk": {
+          "name": "ballots_participant_fk",
+          "tableFrom": "ballots",
+          "tableTo": "round_participants",
+          "columnsFrom": [
+            "round_id",
+            "participant_id"
+          ],
+          "columnsTo": [
+            "round_id",
+            "participant_id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "ballots_round_participant_uq": {
+          "name": "ballots_round_participant_uq",
+          "nullsNotDistinct": false,
+          "columns": [
+            "round_id",
+            "participant_id"
+          ]
+        },
+        "ballots_round_id_uq": {
+          "name": "ballots_round_id_uq",
+          "nullsNotDistinct": false,
+          "columns": [
+            "round_id",
+            "id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "ballots_revision_ck": {
+          "name": "ballots_revision_ck",
+          "value": "\"ballots\".\"revision\" >= 1"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.mutation_requests": {
+      "name": "mutation_requests",
+      "schema": "",
+      "columns": {
+        "creator_id": {
+          "name": "creator_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "operation": {
+          "name": "operation",
+          "type": "mutation_operation",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "key": {
+          "name": "key",
+          "type": "varchar(128)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "request_hash": {
+          "name": "request_hash",
+          "type": "bytea",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "response_reference": {
+          "name": "response_reference",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "mutation_requests_created_idx": {
+          "name": "mutation_requests_created_idx",
+          "columns": [
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {
+        "mutation_requests_creator_id_operation_key_pk": {
+          "name": "mutation_requests_creator_id_operation_key_pk",
+          "columns": [
+            "creator_id",
+            "operation",
+            "key"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "mutation_requests_hash_ck": {
+          "name": "mutation_requests_hash_ck",
+          "value": "octet_length(\"mutation_requests\".\"request_hash\") = 32"
+        },
+        "mutation_requests_key_ck": {
+          "name": "mutation_requests_key_ck",
+          "value": "length(\"mutation_requests\".\"key\") > 0 AND \"mutation_requests\".\"key\" ~ '^[!-~]+$'"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.participants": {
+      "name": "participants",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "poll_id": {
+          "name": "poll_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "credential_hash": {
+          "name": "credential_hash",
+          "type": "bytea",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "last_seen_at": {
+          "name": "last_seen_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "participants_poll_id_polls_id_fk": {
+          "name": "participants_poll_id_polls_id_fk",
+          "tableFrom": "participants",
+          "tableTo": "polls",
+          "columnsFrom": [
+            "poll_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "participants_poll_hash_uq": {
+          "name": "participants_poll_hash_uq",
+          "nullsNotDistinct": false,
+          "columns": [
+            "poll_id",
+            "credential_hash"
+          ]
+        },
+        "participants_poll_id_uq": {
+          "name": "participants_poll_id_uq",
+          "nullsNotDistinct": false,
+          "columns": [
+            "poll_id",
+            "id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "participants_hash_len_ck": {
+          "name": "participants_hash_len_ck",
+          "value": "octet_length(\"participants\".\"credential_hash\") = 32"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.poll_rounds": {
+      "name": "poll_rounds",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "poll_id": {
+          "name": "poll_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "public_id": {
+          "name": "public_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "round_number": {
+          "name": "round_number",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "source_round_id": {
+          "name": "source_round_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "kind": {
+          "name": "kind",
+          "type": "round_kind",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "round_status",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "voting_mode": {
+          "name": "voting_mode",
+          "type": "voting_mode",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "max_selections": {
+          "name": "max_selections",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "identity_mode": {
+          "name": "identity_mode",
+          "type": "identity_mode",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "results_visibility": {
+          "name": "results_visibility",
+          "type": "results_visibility",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "allow_vote_changes": {
+          "name": "allow_vote_changes",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "allow_suggestions": {
+          "name": "allow_suggestions",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "opened_at": {
+          "name": "opened_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "closes_at": {
+          "name": "closes_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "closed_at": {
+          "name": "closed_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "closure_reason": {
+          "name": "closure_reason",
+          "type": "closure_reason",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "poll_rounds_one_active_idx": {
+          "name": "poll_rounds_one_active_idx",
+          "columns": [
+            {
+              "expression": "poll_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"poll_rounds\".\"status\" = 'active'",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "poll_rounds_active_deadline_idx": {
+          "name": "poll_rounds_active_deadline_idx",
+          "columns": [
+            {
+              "expression": "closes_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "\"poll_rounds\".\"status\" = 'active' AND \"poll_rounds\".\"closes_at\" IS NOT NULL",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "poll_rounds_poll_id_polls_id_fk": {
+          "name": "poll_rounds_poll_id_polls_id_fk",
+          "tableFrom": "poll_rounds",
+          "tableTo": "polls",
+          "columnsFrom": [
+            "poll_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "poll_rounds_source_fk": {
+          "name": "poll_rounds_source_fk",
+          "tableFrom": "poll_rounds",
+          "tableTo": "poll_rounds",
+          "columnsFrom": [
+            "poll_id",
+            "source_round_id"
+          ],
+          "columnsTo": [
+            "poll_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "poll_rounds_public_id_unique": {
+          "name": "poll_rounds_public_id_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "public_id"
+          ]
+        },
+        "poll_rounds_poll_number_uq": {
+          "name": "poll_rounds_poll_number_uq",
+          "nullsNotDistinct": false,
+          "columns": [
+            "poll_id",
+            "round_number"
+          ]
+        },
+        "poll_rounds_poll_id_uq": {
+          "name": "poll_rounds_poll_id_uq",
+          "nullsNotDistinct": false,
+          "columns": [
+            "poll_id",
+            "id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "poll_rounds_number_ck": {
+          "name": "poll_rounds_number_ck",
+          "value": "\"poll_rounds\".\"round_number\" >= 1"
+        },
+        "poll_rounds_source_ck": {
+          "name": "poll_rounds_source_ck",
+          "value": "(\"poll_rounds\".\"kind\" = 'original' AND \"poll_rounds\".\"round_number\" = 1 AND \"poll_rounds\".\"source_round_id\" IS NULL) OR (\"poll_rounds\".\"kind\" <> 'original' AND \"poll_rounds\".\"round_number\" > 1 AND \"poll_rounds\".\"source_round_id\" IS NOT NULL)"
+        },
+        "poll_rounds_selection_ck": {
+          "name": "poll_rounds_selection_ck",
+          "value": "(\"poll_rounds\".\"voting_mode\" = 'single' AND \"poll_rounds\".\"max_selections\" = 1) OR (\"poll_rounds\".\"voting_mode\" = 'multiple' AND \"poll_rounds\".\"max_selections\" BETWEEN 2 AND 10)"
+        },
+        "poll_rounds_runoff_ck": {
+          "name": "poll_rounds_runoff_ck",
+          "value": "\"poll_rounds\".\"kind\" <> 'runoff' OR (\"poll_rounds\".\"voting_mode\" = 'single' AND \"poll_rounds\".\"allow_suggestions\" = false)"
+        },
+        "poll_rounds_deadline_ck": {
+          "name": "poll_rounds_deadline_ck",
+          "value": "\"poll_rounds\".\"closes_at\" IS NULL OR \"poll_rounds\".\"closes_at\" > \"poll_rounds\".\"opened_at\""
+        },
+        "poll_rounds_closed_ck": {
+          "name": "poll_rounds_closed_ck",
+          "value": "(\"poll_rounds\".\"status\" = 'active' AND \"poll_rounds\".\"closed_at\" IS NULL AND \"poll_rounds\".\"closure_reason\" IS NULL) OR (\"poll_rounds\".\"status\" = 'closed' AND \"poll_rounds\".\"closed_at\" IS NOT NULL AND \"poll_rounds\".\"closure_reason\" IS NOT NULL AND \"poll_rounds\".\"closed_at\" >= \"poll_rounds\".\"opened_at\")"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.polls": {
+      "name": "polls",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "creator_id": {
+          "name": "creator_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "slug": {
+          "name": "slug",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "question": {
+          "name": "question",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "polls_creator_created_idx": {
+          "name": "polls_creator_created_idx",
+          "columns": [
+            {
+              "expression": "creator_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": false,
+              "nulls": "last"
+            },
+            {
+              "expression": "id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "polls_slug_unique": {
+          "name": "polls_slug_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "slug"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "polls_question_nonblank": {
+          "name": "polls_question_nonblank",
+          "value": "length(btrim(\"polls\".\"question\")) > 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.round_option_results": {
+      "name": "round_option_results",
+      "schema": "",
+      "columns": {
+        "round_id": {
+          "name": "round_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "option_id": {
+          "name": "option_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "selection_count": {
+          "name": "selection_count",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "round_option_results_round_id_round_outcomes_round_id_fk": {
+          "name": "round_option_results_round_id_round_outcomes_round_id_fk",
+          "tableFrom": "round_option_results",
+          "tableTo": "round_outcomes",
+          "columnsFrom": [
+            "round_id"
+          ],
+          "columnsTo": [
+            "round_id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "round_option_results_option_fk": {
+          "name": "round_option_results_option_fk",
+          "tableFrom": "round_option_results",
+          "tableTo": "round_options",
+          "columnsFrom": [
+            "round_id",
+            "option_id"
+          ],
+          "columnsTo": [
+            "round_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "round_option_results_round_id_option_id_pk": {
+          "name": "round_option_results_round_id_option_id_pk",
+          "columns": [
+            "round_id",
+            "option_id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "round_option_results_count_ck": {
+          "name": "round_option_results_count_ck",
+          "value": "\"round_option_results\".\"selection_count\" >= 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.round_options": {
+      "name": "round_options",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "round_id": {
+          "name": "round_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "public_id": {
+          "name": "public_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "label": {
+          "name": "label",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "normalized_label": {
+          "name": "normalized_label",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "position": {
+          "name": "position",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "source_option_id": {
+          "name": "source_option_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "round_options_round_id_poll_rounds_id_fk": {
+          "name": "round_options_round_id_poll_rounds_id_fk",
+          "tableFrom": "round_options",
+          "tableTo": "poll_rounds",
+          "columnsFrom": [
+            "round_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "round_options_source_fk": {
+          "name": "round_options_source_fk",
+          "tableFrom": "round_options",
+          "tableTo": "round_options",
+          "columnsFrom": [
+            "source_option_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "round_options_public_id_unique": {
+          "name": "round_options_public_id_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "public_id"
+          ]
+        },
+        "round_options_round_id_uq": {
+          "name": "round_options_round_id_uq",
+          "nullsNotDistinct": false,
+          "columns": [
+            "round_id",
+            "id"
+          ]
+        },
+        "round_options_round_label_uq": {
+          "name": "round_options_round_label_uq",
+          "nullsNotDistinct": false,
+          "columns": [
+            "round_id",
+            "normalized_label"
+          ]
+        },
+        "round_options_round_position_uq": {
+          "name": "round_options_round_position_uq",
+          "nullsNotDistinct": false,
+          "columns": [
+            "round_id",
+            "position"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "round_options_position_ck": {
+          "name": "round_options_position_ck",
+          "value": "\"round_options\".\"position\" BETWEEN 1 AND 10"
+        },
+        "round_options_label_ck": {
+          "name": "round_options_label_ck",
+          "value": "length(btrim(\"round_options\".\"label\")) > 0 AND length(\"round_options\".\"normalized_label\") > 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.round_outcomes": {
+      "name": "round_outcomes",
+      "schema": "",
+      "columns": {
+        "round_id": {
+          "name": "round_id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "ballot_count": {
+          "name": "ballot_count",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "selection_count": {
+          "name": "selection_count",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "outcome_kind": {
+          "name": "outcome_kind",
+          "type": "outcome_kind",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "finalized_at": {
+          "name": "finalized_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "round_outcomes_round_id_poll_rounds_id_fk": {
+          "name": "round_outcomes_round_id_poll_rounds_id_fk",
+          "tableFrom": "round_outcomes",
+          "tableTo": "poll_rounds",
+          "columnsFrom": [
+            "round_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "round_outcomes_counts_ck": {
+          "name": "round_outcomes_counts_ck",
+          "value": "(\"round_outcomes\".\"ballot_count\" = 0 AND \"round_outcomes\".\"selection_count\" = 0 AND \"round_outcomes\".\"outcome_kind\" = 'no_votes') OR (\"round_outcomes\".\"ballot_count\" > 0 AND \"round_outcomes\".\"selection_count\" >= \"round_outcomes\".\"ballot_count\" AND \"round_outcomes\".\"outcome_kind\" IN ('winner','tie'))"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.round_participants": {
+      "name": "round_participants",
+      "schema": "",
+      "columns": {
+        "round_id": {
+          "name": "round_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "poll_id": {
+          "name": "poll_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "participant_id": {
+          "name": "participant_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "display_name": {
+          "name": "display_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "avatar_seed": {
+          "name": "avatar_seed",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "avatar_style": {
+          "name": "avatar_style",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "round_participants_round_fk": {
+          "name": "round_participants_round_fk",
+          "tableFrom": "round_participants",
+          "tableTo": "poll_rounds",
+          "columnsFrom": [
+            "poll_id",
+            "round_id"
+          ],
+          "columnsTo": [
+            "poll_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "round_participants_participant_fk": {
+          "name": "round_participants_participant_fk",
+          "tableFrom": "round_participants",
+          "tableTo": "participants",
+          "columnsFrom": [
+            "poll_id",
+            "participant_id"
+          ],
+          "columnsTo": [
+            "poll_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "round_participants_round_id_participant_id_pk": {
+          "name": "round_participants_round_id_participant_id_pk",
+          "columns": [
+            "round_id",
+            "participant_id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.suggestions": {
+      "name": "suggestions",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "public_id": {
+          "name": "public_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "round_id": {
+          "name": "round_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "participant_id": {
+          "name": "participant_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "label": {
+          "name": "label",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "normalized_label": {
+          "name": "normalized_label",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "suggestion_status",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "moderated_at": {
+          "name": "moderated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "moderated_by": {
+          "name": "moderated_by",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "approved_option_id": {
+          "name": "approved_option_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "suggestions_pending_label_idx": {
+          "name": "suggestions_pending_label_idx",
+          "columns": [
+            {
+              "expression": "round_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "normalized_label",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"suggestions\".\"status\" = 'pending'",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "suggestions_round_status_created_idx": {
+          "name": "suggestions_round_status_created_idx",
+          "columns": [
+            {
+              "expression": "round_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "status",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "suggestions_round_participant_created_idx": {
+          "name": "suggestions_round_participant_created_idx",
+          "columns": [
+            {
+              "expression": "round_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "participant_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "suggestions_participant_fk": {
+          "name": "suggestions_participant_fk",
+          "tableFrom": "suggestions",
+          "tableTo": "round_participants",
+          "columnsFrom": [
+            "round_id",
+            "participant_id"
+          ],
+          "columnsTo": [
+            "round_id",
+            "participant_id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "suggestions_option_fk": {
+          "name": "suggestions_option_fk",
+          "tableFrom": "suggestions",
+          "tableTo": "round_options",
+          "columnsFrom": [
+            "round_id",
+            "approved_option_id"
+          ],
+          "columnsTo": [
+            "round_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "suggestions_public_id_unique": {
+          "name": "suggestions_public_id_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "public_id"
+          ]
+        },
+        "suggestions_approved_option_uq": {
+          "name": "suggestions_approved_option_uq",
+          "nullsNotDistinct": false,
+          "columns": [
+            "approved_option_id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "suggestions_label_ck": {
+          "name": "suggestions_label_ck",
+          "value": "length(btrim(\"suggestions\".\"label\")) > 0 AND length(\"suggestions\".\"normalized_label\") > 0"
+        },
+        "suggestions_moderation_ck": {
+          "name": "suggestions_moderation_ck",
+          "value": "(\"suggestions\".\"status\" = 'pending' AND \"suggestions\".\"moderated_at\" IS NULL AND \"suggestions\".\"moderated_by\" IS NULL AND \"suggestions\".\"approved_option_id\" IS NULL) OR (\"suggestions\".\"status\" = 'approved' AND \"suggestions\".\"moderated_at\" IS NOT NULL AND \"suggestions\".\"moderated_by\" IS NOT NULL AND \"suggestions\".\"approved_option_id\" IS NOT NULL) OR (\"suggestions\".\"status\" = 'declined' AND \"suggestions\".\"moderated_at\" IS NOT NULL AND \"suggestions\".\"moderated_by\" IS NOT NULL AND \"suggestions\".\"approved_option_id\" IS NULL)"
+        }
+      },
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {
+    "public.closure_reason": {
+      "name": "closure_reason",
+      "schema": "public",
+      "values": [
+        "manual",
+        "deadline"
+      ]
+    },
+    "public.identity_mode": {
+      "name": "identity_mode",
+      "schema": "public",
+      "values": [
+        "anonymous",
+        "named"
+      ]
+    },
+    "public.mutation_operation": {
+      "name": "mutation_operation",
+      "schema": "public",
+      "values": [
+        "publish",
+        "reopen",
+        "runoff"
+      ]
+    },
+    "public.outcome_kind": {
+      "name": "outcome_kind",
+      "schema": "public",
+      "values": [
+        "winner",
+        "tie",
+        "no_votes"
+      ]
+    },
+    "public.results_visibility": {
+      "name": "results_visibility",
+      "schema": "public",
+      "values": [
+        "always",
+        "after_vote",
+        "after_close"
+      ]
+    },
+    "public.round_kind": {
+      "name": "round_kind",
+      "schema": "public",
+      "values": [
+        "original",
+        "runoff",
+        "reopened"
+      ]
+    },
+    "public.round_status": {
+      "name": "round_status",
+      "schema": "public",
+      "values": [
+        "active",
+        "closed"
+      ]
+    },
+    "public.suggestion_status": {
+      "name": "suggestion_status",
+      "schema": "public",
+      "values": [
+        "pending",
+        "approved",
+        "declined"
+      ]
+    },
+    "public.voting_mode": {
+      "name": "voting_mode",
+      "schema": "public",
+      "values": [
+        "single",
+        "multiple"
+      ]
+    }
+  },
+  "schemas": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}
