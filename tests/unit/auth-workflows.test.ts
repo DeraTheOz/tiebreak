@@ -12,9 +12,15 @@ import * as operations from "@/features/auth/mutations/auth.mutations";
 
 const fixture = vi.hoisted(() => ({
   values: {} as Record<string, string>, reset: vi.fn(), resetField: vi.fn(), fieldError: vi.fn(),
-  replace: vi.fn(), push: vi.fn(), replaceRoute: vi.fn(), submitted: Promise.resolve(),
+  replace: vi.fn(), push: vi.fn(), replaceRoute: vi.fn(), transition: Promise.resolve(),
 }));
 let client: QueryClient;
+vi.mock("react", async (original) => ({
+  ...await original<typeof import("react")>(),
+  useTransition: () => [false, (action: () => Promise<void>) => {
+    fixture.transition = Promise.resolve().then(action);
+  }],
+}));
 vi.mock("@tanstack/react-query", async (original) => ({
   ...await original<typeof import("@tanstack/react-query")>(), useQueryClient: () => client,
 }));
@@ -22,9 +28,7 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ push: fixture.push, repl
 vi.mock("react-hook-form", () => ({ useForm: () => ({
   register: vi.fn(), formState: { errors: {} }, reset: fixture.reset, resetField: fixture.resetField,
   getValues: () => fixture.values, setError: fixture.fieldError,
-  handleSubmit: (callback: (values: Record<string, string>) => Promise<void>) => () => {
-    fixture.submitted = callback(fixture.values); return fixture.submitted;
-  },
+  handleSubmit: (callback: (values: Record<string, string>) => void) => () => callback(fixture.values),
 }) }));
 vi.mock("@/features/auth/mutations/auth.mutations", () => ({
   signInWithEmail: vi.fn(), signUpWithEmail: vi.fn(), signInWithGoogle: vi.fn(),
@@ -41,8 +45,14 @@ function capture<T>(useWorkflow: () => T): T {
 }
 /** Invoke the mocked form adapter, which supplies synthetic values rather than DOM fields. */
 async function submit(workflow: { onSubmit: (event: React.SubmitEvent<HTMLFormElement>) => void }) {
+  const previous = fixture.transition;
   workflow.onSubmit({} as React.SubmitEvent<HTMLFormElement>);
-  await fixture.submitted;
+  if (fixture.transition !== previous) await fixture.transition;
+}
+/** Await the transition started by a non-form control. */
+async function invoke(action: () => void) {
+  action();
+  await fixture.transition;
 }
 beforeEach(() => {
   vi.resetAllMocks();
@@ -88,14 +98,14 @@ it("email and Google share one synchronous lock", async () => {
   vi.mocked(operations.signInWithEmail).mockReturnValue(new Promise((resolve) => { release = resolve; }));
   const workflow = capture(() => useCredentialForm({ mode: "sign-in", returnTo: "/dashboard" }));
   const first = submit(workflow);
-  await submit(workflow); await workflow.google();
+  await submit(workflow); workflow.google();
   expect(operations.signInWithEmail).toHaveBeenCalledOnce();
   expect(operations.signInWithGoogle).not.toHaveBeenCalled();
   release({ error: null } as never); await first;
 });
 it("Google callbacks use the same origin and a sanitized destination", async () => {
   vi.mocked(operations.signInWithGoogle).mockResolvedValue({ error: null } as never);
-  await capture(() => useCredentialForm({ mode: "sign-in", returnTo: "https://evil.test" })).google();
+  await invoke(capture(() => useCredentialForm({ mode: "sign-in", returnTo: "https://evil.test" })).google);
   expect(operations.signInWithGoogle).toHaveBeenCalledWith({ provider: "google", callbackURL: "https://app.example.test/auth/callback?returnTo=%2Fdashboard", newUserCallbackURL: "https://app.example.test/auth/callback", errorCallbackURL: "https://app.example.test/sign-in?error=oauth" });
   expect(client.getQueryData(["private"])).toBeUndefined();
 });
@@ -104,7 +114,7 @@ it("verification pairs the code with the known email and clears cache only after
   expect(operations.sendVerificationCode).not.toHaveBeenCalled();
   fixture.values.email = "wrong@example.test";
   vi.mocked(operations.sendVerificationCode).mockResolvedValue({ error: null } as never);
-  await workflow.sendCode();
+  await invoke(workflow.sendCode);
   expect(operations.sendVerificationCode).toHaveBeenCalledWith({ email: "a@example.test", type: "email-verification" });
   vi.mocked(operations.verifyEmail).mockResolvedValueOnce({ error: { code: "AUTH_FAILED" } } as never);
   await submit(workflow);
@@ -129,9 +139,9 @@ it("recovery requests an email reset code without changing identity", async () =
 it("sign-out preserves identity on failure and clears it on confirmed retry", async () => {
   const workflow = capture(useSignOut);
   vi.mocked(operations.signOutSession).mockResolvedValueOnce({ error: { code: "AUTH_FAILED" } } as never);
-  await workflow.signOut(); expect(fixture.replace).not.toHaveBeenCalled();
+  await invoke(workflow.signOut); expect(fixture.replace).not.toHaveBeenCalled();
   expect(client.getQueryData(["private"])).toBe("previous identity");
   vi.mocked(operations.signOutSession).mockResolvedValueOnce({ error: null } as never);
-  await workflow.signOut(); expect(client.getQueryData(["private"])).toBeUndefined();
+  await invoke(workflow.signOut); expect(client.getQueryData(["private"])).toBeUndefined();
   expect(fixture.replace).toHaveBeenCalledWith("/sign-in");
 });

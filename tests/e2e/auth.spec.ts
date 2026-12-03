@@ -1,6 +1,8 @@
 // Browser journeys against the loopback-only managed-protocol fixture, never real Neon.
 import { expect, test } from "@playwright/test";
 
+const appAlert = (page: import("@playwright/test").Page) => page.locator('p[role="alert"]');
+
 test("public routes do not require an account; future routes remain unimplemented", async ({
   page,
 }) => {
@@ -65,6 +67,7 @@ test("registration uses the first code without another send and confirms verific
     "type",
     "text",
   );
+  await page.getByLabel("Confirm password", { exact: true }).fill("fixture-password");
   await page
     .getByRole("button", { name: "Create account", exact: true })
     .click();
@@ -72,14 +75,12 @@ test("registration uses the first code without another send and confirms verific
   await expect(
     page.getByRole("heading", { name: "Check your inbox." }),
   ).toBeVisible();
-  await expect(page.getByText("Code sent to")).toContainText(
-    "alex@example.test",
-  );
+  await expect(page.getByText("alex@example.test", { exact: true })).toBeVisible();
   await expect(page.getByLabel("Email address")).toHaveCount(0);
   expect(sends).toBe(0);
   await page.getByLabel("Verification code", { exact: true }).fill("000000");
   await page.getByRole("button", { name: "Verify email", exact: true }).click();
-  await expect(page.getByRole("alert")).toContainText("invalid, expired");
+  await expect(appAlert(page)).toContainText("invalid, expired");
   await page.getByLabel("Verification code", { exact: true }).fill("123456");
   await page.getByRole("button", { name: "Verify email", exact: true }).click();
   await expect(page).toHaveURL(/\/dashboard$/);
@@ -103,7 +104,7 @@ test("returning verification asks for the sign-up email before using an existing
   expect(sends).toBe(0);
   await page.getByLabel("Verification code").fill("123456");
   await page.getByRole("button", { name: "Verify email" }).click();
-  await expect(page.getByRole("alert")).toContainText("invalid, expired");
+  await expect(appAlert(page)).toContainText("invalid, expired");
   await page.getByRole("button", { name: "Use a different email" }).click();
   await page
     .getByLabel("Email used to create your account")
@@ -120,7 +121,7 @@ test("sign-in preserves values on error, rejects open redirects, restores sessio
   await page.getByLabel("Email address").fill("alex@example.test");
   await page.getByLabel("Password", { exact: true }).fill("wrong-password");
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
-  await expect(page.getByRole("alert")).toContainText(
+  await expect(appAlert(page)).toContainText(
     "Sign-in wasn't completed",
   );
   await expect(page.getByLabel("Email address")).toHaveValue(
@@ -165,7 +166,7 @@ test("recovery carries the email, resends inline and returns to sign-in", async 
   await page
     .getByRole("button", { name: "Reset password", exact: true })
     .click();
-  await expect(page.getByRole("alert")).toContainText(
+  await expect(appAlert(page)).toContainText(
     "invalid, expired or already used",
   );
   await page.getByLabel("Reset code").fill("fixture-valid");
@@ -184,7 +185,7 @@ test("Google failure is recoverable, with no raw provider errors", async ({
 }) => {
   await page.goto("/sign-in");
   await page.getByRole("button", { name: "Continue with Google" }).click();
-  await expect(page.getByRole("alert")).toContainText("couldn't complete");
+  await expect(appAlert(page)).toContainText("couldn't complete");
 });
 test("mobile layout and keyboard error focus", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
@@ -235,7 +236,7 @@ test("credential requests share a lock with Google and recover after failure", a
   // Dispatch a second form event even while the visible submit control is disabled.
   await page.locator("form").dispatchEvent("submit");
   release();
-  await expect(page.getByRole("alert")).toContainText(
+  await expect(appAlert(page)).toContainText(
     "Sign-in wasn't completed",
   );
   await expect(page.locator("form")).toHaveAttribute("aria-busy", "false");
@@ -243,7 +244,7 @@ test("credential requests share a lock with Google and recover after failure", a
   await expect(page.getByLabel("Email address")).toHaveValue(
     "alex@example.test",
   );
-  await expect(page.getByRole("alert")).not.toContainText(
+  await expect(appAlert(page)).not.toContainText(
     "private provider detail",
   );
   await page.unroute("**/api/auth/sign-in/email");
@@ -278,7 +279,7 @@ test("returning verification does not send on continue and resend failure remain
   await page.getByRole("button", { name: "Continue", exact: true }).click();
   expect(sends).toBe(0);
   await page.getByRole("button", { name: "Resend code", exact: true }).click();
-  await expect(page.getByRole("alert")).toBeVisible();
+  await expect(appAlert(page)).toBeVisible();
   await expect(
     page.getByRole("button", { name: "Resend code", exact: true }),
   ).toBeEnabled();
@@ -314,7 +315,7 @@ test("failed sign-out retains the authenticated page and supports retry", async 
     }),
   );
   await page.getByRole("button", { name: "Sign out", exact: true }).click();
-  await expect(page.getByRole("alert")).toHaveText(
+  await expect(appAlert(page)).toHaveText(
     "Sign-out wasn't confirmed. Please try again.",
   );
   await expect(page).toHaveURL(/\/dashboard$/);

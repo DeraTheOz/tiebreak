@@ -10,8 +10,9 @@ describe("auth form validation", () => {
     expect(signUpSchema.safeParse({ name: " ", email: "no", password: "short" }).success).toBe(false);
     expect(signUpSchema.parse({ name: " Alex ", email: " alex@example.test ", password: "  secret  " })).toEqual({ name: "Alex", email: "alex@example.test", password: "  secret  " });
   });
-  it("preserves password whitespace and accepts old passwords on sign-in", () => {
-    expect(signInSchema.parse({ email: "alex@example.test", password: " x " }).password).toBe(" x ");
+  it("preserves password whitespace and requires eight characters on sign-in", () => {
+    expect(signInSchema.parse({ email: "alex@example.test", password: "  secret  " }).password).toBe("  secret  ");
+    expect(signInSchema.safeParse({ email: "alex@example.test", password: "short" }).success).toBe(false);
     expect(signInSchema.safeParse({ email: "alex@example.test", password: "" }).success).toBe(false);
   });
   it("enforces boundaries and confirmation for new passwords", () => {
