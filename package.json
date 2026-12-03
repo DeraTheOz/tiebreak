@@ -9,13 +9,14 @@
     "lint": "eslint . --max-warnings=0",
     "generate:icons": "node scripts/generate-pwa-icons.mjs",
     "db:generate": "drizzle-kit generate",
-    "db:push": "drizzle-kit push",
-    "db:migrate": "drizzle-kit migrate",
+    "db:push": "node -e 'throw new Error(\"Use reviewed migrations; schema push is disabled.\")'",
+    "db:migrate": "node scripts/migrate-db.mjs",
     "db:studio": "drizzle-kit studio",
-    "typecheck": "next typegen && tsc --noEmit",
+    "typecheck": "next typegen && tsc --noEmit --incremental false",
     "test:unit": "vitest run",
     "test:unit:watch": "vitest",
     "test:integration": "vitest run --config vitest.integration.config.mts",
+    "test:db": "vitest run --config vitest.database.config.mts",
     "test:e2e": "playwright test"
   },
   "dependencies": {
@@ -35,6 +36,7 @@
     "react-hook-form": "^7.92.0",
     "react-hot-toast": "^2.6.1",
     "server-only": "^0.0.1",
+    "ws": "^8.23.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -44,6 +46,7 @@
     "@types/node": "24.19.4",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/ws": "^8.18.2",
     "drizzle-kit": "^0.31.11",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
