@@ -10,6 +10,7 @@ import {
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
+import toast from "react-hot-toast";
 import { signInSchema, signUpFormSchema } from "../schemas/auth";
 import { authErrorMessage } from "../utils/errors";
 import { safeReturnTo } from "../utils/redirect";
@@ -121,6 +122,7 @@ export function useCredentialForm({
         if (signingUp) {
           // Neon sends the first code at sign-up; keep the address for this tab's code step.
           setRegisteredEmail(values.email);
+          toast.success("Account created. Check your inbox for the verification code.");
         } else {
           reset();
           finish(

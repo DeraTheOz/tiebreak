@@ -12,6 +12,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
+import toast from "react-hot-toast";
 import { emailSchema, resetPasswordSchema } from "../schemas/auth";
 import { authErrorMessage } from "../utils/errors";
 import { requestPasswordReset, resetPassword } from "../mutations/auth.mutations";
@@ -116,6 +117,7 @@ export function useResetPassword() {
         resetField("otp");
         resendAvailableAt.current = Date.now() + resendDelayMs;
         setRemainingSeconds(Math.ceil(resendDelayMs / 1000));
+        toast.success("If this address needs a reset, a new code is on its way.");
       } catch (cause) {
         setResendError(
           authErrorMessage(cause, "We couldn't send another code. Please try again."),
@@ -155,6 +157,7 @@ export function useResetPassword() {
         reset();
         sessionStorage.removeItem(resetEmailKey);
         queryClient.clear();
+        toast.success("Password reset. Sign in with your new password.");
         router.replace("/sign-in");
       } catch (cause) {
         setError(

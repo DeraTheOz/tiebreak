@@ -10,6 +10,7 @@ import {
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
+import toast from "react-hot-toast";
 import { emailFormSchema } from "../schemas/auth";
 import { authErrorMessage } from "../utils/errors";
 import { requestPasswordReset } from "../mutations/auth.mutations";
@@ -66,6 +67,7 @@ export function useForgotPassword() {
         sessionStorage.setItem(resetEmailKey, values.email);
         reset();
         setError("");
+        toast.success("If this address has an account, a reset code is on its way.");
         router.push("/reset-password");
       } catch (error) {
         setError(

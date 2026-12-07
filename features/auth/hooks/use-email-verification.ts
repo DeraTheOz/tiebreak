@@ -10,6 +10,7 @@ import {
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
+import toast from "react-hot-toast";
 import { emailFormSchema, otpFormSchema } from "../schemas/auth";
 import { authErrorMessage } from "../utils/errors";
 import { safeReturnTo } from "../utils/redirect";
@@ -112,6 +113,7 @@ export function useEmailVerification({
         setMessage(
           "If this address needs verification, a fresh code has been sent. Check your inbox and spam folder.",
         );
+        toast.success("If verification is needed, a fresh code is on its way.");
       } catch (error) {
         setError(
           authErrorMessage(
@@ -154,6 +156,7 @@ export function useEmailVerification({
         setMessage("");
         setError("");
         setVerified(true);
+        toast.success("Email verified.");
         window.location.replace(
           `/auth/callback?returnTo=${encodeURIComponent(safeReturnTo(returnTo))}`,
         );
