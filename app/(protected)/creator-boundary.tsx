@@ -7,7 +7,7 @@ export async function CreatorBoundary({ children }: { children: ReactNode }) {
   const creator = await requireVerifiedCreator();
 
   return (
-    <QueryProvider cacheScope={`creator:${creator.id}`}>
+    <QueryProvider cacheScope={`creator:${creator.id}`} devtools>
       {children}
     </QueryProvider>
   );

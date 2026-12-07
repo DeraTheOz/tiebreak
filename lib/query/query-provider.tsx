@@ -7,9 +7,10 @@ type QueryProviderProps = {
   children: ReactNode;
   /** Non-secret identity/cache epoch; change on auth or guest identity transitions. */
   cacheScope: string;
+  devtools?: boolean;
 };
 
 /** Remount the cache boundary before rendering data for a different identity. */
-export function QueryProvider({ children, cacheScope }: QueryProviderProps) {
-  return <QueryScope key={cacheScope}>{children}</QueryScope>;
+export function QueryProvider({ children, cacheScope, devtools = false }: QueryProviderProps) {
+  return <QueryScope key={cacheScope} devtools={devtools}>{children}</QueryScope>;
 }
