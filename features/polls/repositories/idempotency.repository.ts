@@ -48,3 +48,24 @@ export async function recordMutationRequest(
       responseReference: { pollId: input.pollId, roundId: input.roundId },
     });
 }
+
+/** A conflicting insert waits for the first transaction, then observes its committed reference. */
+export async function reservePublication(
+  tx: Transaction,
+  input: {
+    creatorId: string;
+    key: string;
+    requestHash: Buffer;
+    pollId: string;
+    roundId: string;
+  },
+) {
+  const rows = await tx.insert(mutationRequests).values({
+    creatorId: input.creatorId,
+    operation: "publish",
+    key: input.key,
+    requestHash: input.requestHash,
+    responseReference: { pollId: input.pollId, roundId: input.roundId },
+  }).onConflictDoNothing().returning({ key: mutationRequests.key });
+  return rows.length === 1;
+}

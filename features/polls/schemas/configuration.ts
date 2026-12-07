@@ -53,3 +53,14 @@ export const pollConfigurationSchema = z
   });
 
 export type PollConfiguration = z.infer<typeof pollConfigurationSchema>;
+
+/** New polls start with the six confirmed settings; later rounds inherit or configure their own. */
+export const newPollConfigurationDefaults = {
+  votingMode: "single",
+  maxSelections: 1,
+  identityMode: "anonymous",
+  resultsVisibility: "after_vote",
+  allowVoteChanges: true,
+  allowSuggestions: false,
+  deadline: { kind: "relative", durationSeconds: 86_400 },
+} as const satisfies Omit<PollConfiguration, "options">;

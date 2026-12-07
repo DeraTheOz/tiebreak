@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { pollConfigurationSchema } from "@/features/polls/schemas/configuration";
+import { newPollConfigurationDefaults, pollConfigurationSchema } from "@/features/polls/schemas/configuration";
 import {
   hasDuplicateOptions,
   normalizeOptionLabel,
@@ -33,6 +33,21 @@ const base = {
 };
 
 describe("poll configuration", () => {
+  it("starts fresh polls with the six confirmed settings", () => {
+    expect(newPollConfigurationDefaults).toEqual({
+      votingMode: "single",
+      maxSelections: 1,
+      identityMode: "anonymous",
+      resultsVisibility: "after_vote",
+      allowVoteChanges: true,
+      allowSuggestions: false,
+      deadline: { kind: "relative", durationSeconds: 86_400 },
+    });
+    expect(pollConfigurationSchema.safeParse({
+      ...newPollConfigurationDefaults,
+      options: ["Tea", "Coffee"],
+    }).success).toBe(true);
+  });
   it("accepts two through ten distinct options and rejects boundaries", () => {
     expect(pollConfigurationSchema.safeParse(base).success).toBe(true);
     expect(

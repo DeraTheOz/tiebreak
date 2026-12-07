@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Fredoka, Nunito_Sans } from "next/font/google";
 import { QueryProvider } from "@/lib/query/query-provider";
+import { ToastProvider } from "@/components/ui/toast-provider";
 import "./globals.css";
 
 const fredoka = Fredoka({
@@ -28,6 +29,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col">
         <QueryProvider cacheScope="public">{children}</QueryProvider>
+        <ToastProvider />
       </body>
     </html>
   );

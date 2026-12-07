@@ -27,6 +27,11 @@ export async function findOwnedPoll(
   return rows[0]?.creatorId === creatorId ? rows[0] : null;
 }
 
+export async function findPollBySlug(executor: DbExecutor, slug: string) {
+  const rows = await executor.select().from(polls).where(eq(polls.slug, slug)).limit(1);
+  return rows[0] ?? null;
+}
+
 /** PostgreSQL now() is pinned to transaction start and may predate a lock wait. */
 export async function sampleDatabaseClock(tx: Transaction) {
   const result = await tx.execute<{ instant: string }>(
