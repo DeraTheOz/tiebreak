@@ -3,18 +3,61 @@ import { expect, test } from "@playwright/test";
 
 const appAlert = (page: import("@playwright/test").Page) => page.locator('p[role="alert"]');
 
-test("public routes do not require an account; future routes remain unimplemented", async ({
+test("public landing and demo preview do not require an account", async ({
   page,
 }) => {
   await page.goto("/");
+  await expect(page.getByRole("link", { name: "Tiebreak home" }).locator("img")).toHaveAttribute("src", /logo\.png/);
   await expect(
-    page.getByRole("heading", { name: "Make the decision together." }),
+    page.getByRole("heading", { name: /Stop going back and forth/ }),
   ).toBeVisible();
-  for (const path of ["/demo", "/p/example"]) {
-    const response = await page.goto(path);
-    expect(response?.status()).toBe(404);
-    expect(page.url()).not.toContain("sign-in");
-  }
+  const demo = await page.goto("/demo");
+  expect(demo?.status()).toBe(200);
+  await expect(page.getByRole("heading", { name: "The interactive demo is on its way." })).toBeVisible();
+  await page.goto("/p/example");
+  await expect(page.getByRole("heading", { name: "That page isn’t here." })).toBeVisible();
+  expect(page.url()).not.toContain("sign-in");
+});
+
+test("new poll form previews rules and blocks duplicate options", async ({ page, context }) => {
+  await context.addCookies([{ name: "__Secure-neon-auth.session_token", value: "fixture-creator-a", domain: "localhost", path: "/", secure: true, httpOnly: true, sameSite: "Lax" }]);
+  await page.goto("/dashboard/polls/new");
+  await expect(page.getByRole("link", { name: "Tiebreak home" }).locator("img")).toHaveAttribute("src", /logo\.png/);
+  await expect(page.getByRole("heading", { name: "Let’s settle something." })).toBeVisible();
+  await page.getByLabel("Poll question").fill("Where should we eat?");
+  await page.getByRole("textbox", { name: "Option 1" }).fill("Café");
+  await page.getByRole("textbox", { name: "Option 2" }).fill(" Café ");
+  await page.getByRole("button", { name: "Publish poll" }).click();
+  await expect(page.getByText("Check every option and remove duplicates.")).toBeVisible();
+  await page.getByRole("textbox", { name: "Option 2" }).fill("Park");
+  await page.getByRole("radio", { name: "Multiple choices" }).click();
+  await expect(page.getByText("up to 2 choices", { exact: false })).toBeVisible();
+  await page.getByRole("radio", { name: "Multiple choices" }).press("ArrowLeft");
+  await expect(page.getByRole("radio", { name: "One choice" })).toHaveAttribute("aria-checked", "true");
+  await page.getByRole("radio", { name: "One choice" }).press("ArrowRight");
+  await page.getByRole("radio", { name: "Custom date" }).click();
+  await expect(page.getByRole("button", { name: "Later hour" })).toBeDisabled();
+  await expect(page.locator(".tiebreak-calendar")).toBeVisible();
+  await page.locator(".tiebreak-calendar .rdp-day_button:enabled").last().click();
+  await expect(page.getByRole("button", { name: "Later hour" })).toBeEnabled();
+  await page.getByRole("button", { name: "Later minute" }).click();
+  await expect(page.locator('input[type="radio"], input[type="datetime-local"], select')).toHaveCount(0);
+  await page.getByRole("radio", { name: "After a set time" }).click();
+  await page.getByRole("button", { name: /^More settings/ }).click();
+  const voteChanges = page.getByRole("checkbox", { name: "Allow people to change their vote" });
+  const suggestions = page.getByRole("checkbox", { name: "Allow people to suggest options" });
+  await expect(voteChanges).toHaveAttribute("aria-checked", "true");
+  await expect(suggestions).toHaveAttribute("aria-checked", "false");
+  await voteChanges.click();
+  await suggestions.press("Space");
+  await expect(voteChanges).toHaveAttribute("aria-checked", "false");
+  await expect(suggestions).toHaveAttribute("aria-checked", "true");
+  await expect(page.locator('input[type="checkbox"]')).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Where should we eat?" }).first()).toBeVisible();
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.getByText("Preview the poll", { exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Where should we eat?" }).last()).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
 test("signed-out and unverified users cannot open the dashboard", async ({
   page,
@@ -75,6 +118,7 @@ test("registration uses the first code without another send and confirms verific
   await expect(
     page.getByRole("heading", { name: "Check your inbox." }),
   ).toBeVisible();
+  await expect(page.getByText("Account created. Check your inbox for the verification code.")).toBeVisible();
   await expect(page.getByText("alex@example.test", { exact: true })).toBeVisible();
   await expect(page.getByLabel("Email address")).toHaveCount(0);
   expect(sends).toBe(0);
@@ -131,7 +175,7 @@ test("sign-in preserves values on error, rejects open redirects, restores sessio
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(page).toHaveURL(/\/dashboard$/);
   await page.reload();
-  await expect(page.getByRole("heading")).toHaveText("Welcome, Alex.");
+  await expect(page.getByRole("heading")).toHaveText("Your polls, Alex.");
   await page.goto("/sign-in");
   await expect(page).toHaveURL(/\/dashboard$/);
   await page.getByRole("button", { name: "Sign out", exact: true }).click();
