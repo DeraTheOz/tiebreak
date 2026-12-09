@@ -27,6 +27,21 @@ export async function findLatestRound(executor: DbExecutor, pollId: string) {
   return rows[0] ?? null;
 }
 
+export async function findRoundByPublicId(
+  executor: DbExecutor,
+  pollId: string,
+  publicId: string,
+) {
+  const rows = await executor
+    .select()
+    .from(pollRounds)
+    .where(
+      and(eq(pollRounds.pollId, pollId), eq(pollRounds.publicId, publicId)),
+    )
+    .limit(1);
+  return rows[0] ?? null;
+}
+
 export async function listRoundOptions(executor: DbExecutor, roundId: string) {
   return executor
     .select()
