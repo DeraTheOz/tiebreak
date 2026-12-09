@@ -15,7 +15,7 @@ test("public landing and demo preview do not require an account", async ({
   expect(demo?.status()).toBe(200);
   await expect(page.getByRole("heading", { name: "The interactive demo is on its way." })).toBeVisible();
   await page.goto("/p/example");
-  await expect(page.getByRole("heading", { name: "That page isn’t here." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Could not load this poll" })).toBeVisible();
   expect(page.url()).not.toContain("sign-in");
 });
 

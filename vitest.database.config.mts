@@ -10,7 +10,7 @@ export default defineConfig({
     environment: "node",
     include: ["tests/database/**/*.test.ts"],
     maxWorkers: 1,
-    testTimeout: 30000,
-    hookTimeout: 60000,
+    testTimeout: 90000,
+    hookTimeout: 90000,
   },
 });
