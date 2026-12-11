@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { Pool, neonConfig } from "@neondatabase/serverless";
 import { drizzle } from "drizzle-orm/neon-serverless";
-import WebSocket from "ws";
+import { IPv4WebSocket } from "@/tests/helpers/ipv4-websocket";
 import { eq, sql } from "drizzle-orm";
 import * as schema from "@/lib/db/schema";
 import { inPollTransaction } from "@/features/polls/services/poll-transaction";
@@ -18,7 +18,7 @@ const isolated =
   testUrl !== process.env.DATABASE_URL;
 const describeDatabase = isolated ? describe : describe.skip;
 
-neonConfig.webSocketConstructor = WebSocket;
+neonConfig.webSocketConstructor = IPv4WebSocket;
 
 describeDatabase("real PostgreSQL foundation", () => {
   let pool: Pool;

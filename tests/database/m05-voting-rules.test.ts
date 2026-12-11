@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { Pool, neonConfig } from "@neondatabase/serverless";
 import { drizzle } from "drizzle-orm/neon-serverless";
 import { eq } from "drizzle-orm";
-import WebSocket from "ws";
+import { IPv4WebSocket } from "@/tests/helpers/ipv4-websocket";
 import * as schema from "@/lib/db/schema";
 import { publishPoll } from "@/features/polls/services/publication.service";
 import { getCurrentPublicPoll, initializeGuest, submitPublicBallot } from "@/features/voting/services/public-voting.service";
@@ -12,7 +12,7 @@ import type { CreatePollInput } from "@/features/polls/schemas/publication";
 const testUrl = process.env.TEST_DATABASE_URL;
 const isolated = process.env.TIEBREAK_ISOLATED_DB === "YES" && !!testUrl && testUrl !== process.env.DATABASE_URL;
 const describeDatabase = isolated ? describe : describe.skip;
-neonConfig.webSocketConstructor = WebSocket;
+neonConfig.webSocketConstructor = IPv4WebSocket;
 
 describeDatabase("M05 public voting rules on PostgreSQL", () => {
   const creatorId = crypto.randomUUID();

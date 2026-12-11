@@ -5,7 +5,16 @@ import { drizzle } from "drizzle-orm/neon-serverless";
 import WebSocket from "ws";
 import * as schema from "./schema";
 
-neonConfig.webSocketConstructor = WebSocket;
+// The isolated test runner reaches Neon over IPv4; its IPv6 route stalls.
+neonConfig.webSocketConstructor =
+  process.env.TIEBREAK_ISOLATED_DB === "YES" &&
+  process.env.TIEBREAK_DB_TARGET === "test"
+    ? class IPv4TestWebSocket extends WebSocket {
+        constructor(address: string | URL) {
+          super(address, { family: 4, handshakeTimeout: 15_000 });
+        }
+      }
+    : WebSocket;
 
 let database: ReturnType<typeof makeDatabase> | undefined;
 

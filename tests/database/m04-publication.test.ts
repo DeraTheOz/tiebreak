@@ -2,11 +2,12 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { Pool, neonConfig } from "@neondatabase/serverless";
 import { drizzle } from "drizzle-orm/neon-serverless";
 import { eq } from "drizzle-orm";
-import WebSocket from "ws";
+import { IPv4WebSocket } from "@/tests/helpers/ipv4-websocket";
 import * as schema from "@/lib/db/schema";
 import { publishPoll, PublicationError } from "@/features/polls/services/publication.service";
 import { listCreatorPolls } from "@/features/dashboard/services/dashboard.service";
 import { getOwnedPollSummary } from "@/features/polls/services/poll-read.service";
+import { getPollManagement } from "@/features/polls/services/poll-management.service";
 import { getPublicPollPreview } from "@/features/polls/services/public-poll-preview.service";
 import { newPollConfigurationDefaults } from "@/features/polls/schemas/configuration";
 
@@ -14,7 +15,7 @@ const testUrl = process.env.TEST_DATABASE_URL;
 const isolated = process.env.TIEBREAK_ISOLATED_DB === "YES" && !!testUrl && testUrl !== process.env.DATABASE_URL;
 const describeDatabase = isolated ? describe : describe.skip;
 
-neonConfig.webSocketConstructor = WebSocket;
+neonConfig.webSocketConstructor = IPv4WebSocket;
 
 describeDatabase("M04 real PostgreSQL publication", () => {
   const creatorId = crypto.randomUUID();
@@ -85,6 +86,14 @@ describeDatabase("M04 real PostgreSQL publication", () => {
     expect(otherPage.counts.all).toBe(0);
     expect(await getOwnedPollSummary(otherCreatorId, first.pollId, db)).toBeNull();
     expect(await getOwnedPollSummary(creatorId, first.pollId, db)).toMatchObject({ pollId: first.pollId, round: { optionCount: 2 } });
+    expect(await getPollManagement(otherCreatorId, first.pollId, undefined, db)).toBeNull();
+    expect(await getPollManagement(creatorId, first.pollId, undefined, db)).toMatchObject({
+      pollId: first.pollId,
+      round: { id: first.roundId, status: "active", options: [{ label: "Café", selectionCount: 0 }, { label: "Park", selectionCount: 0 }] },
+      results: { ballotCount: 0, selectionCount: 0, outcome: null },
+      suggestions: { pending: 0, approved: 0, declined: 0 },
+    });
+    expect(await getPollManagement(creatorId, first.pollId, "invalid", db)).toBeNull();
     expect(await getPublicPollPreview(first.slug, db)).toMatchObject({ question: payload.question, options: [{ label: "Café" }, { label: "Park" }] });
   });
 });

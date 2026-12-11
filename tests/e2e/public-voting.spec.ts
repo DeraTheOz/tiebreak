@@ -104,3 +104,28 @@ test("vote replacement sends the current revision and preserves ballot count", a
   await expect(page.getByText("You chose The park.")).toBeVisible();
   await expect(page.getByText("1 ballot recorded.", { exact: false })).toBeVisible();
 });
+
+test("mobile suggestions persist across refresh and remain separate from voting", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  const current = poll("open");
+  current.round.config.allowSuggestions = true;
+  current.viewer.canSuggest = true;
+  const items: { id: string; label: string; status: "pending"; createdAt: string; moderatedAt: null; actionable: true }[] = [];
+  await page.route(`**/api/v1/public/polls/${slug}/guest`, (route) => route.fulfill({ json: { data: { recognized: true } } }));
+  await page.route(`**/api/v1/public/polls/${slug}`, (route) => route.fulfill({ json: { data: current } }));
+  await page.route(`**/api/v1/public/polls/${slug}/rounds/${roundId}/suggestions/mine`, (route) => route.fulfill({ json: { data: { roundId, roundClosed: false, items } } }));
+  await page.route(`**/api/v1/public/polls/${slug}/rounds/${roundId}/suggestions`, async (route) => {
+    const body = route.request().postDataJSON();
+    expect(body).toEqual({ label: "Fried rice" });
+    items.unshift({ id: "s".repeat(24), label: "Fried rice", status: "pending", createdAt: new Date().toISOString(), moderatedAt: null, actionable: true });
+    await route.fulfill({ status: 201, json: { data: { id: items[0].id, label: items[0].label, status: "pending", createdAt: items[0].createdAt } } });
+  });
+  await page.goto(`/p/${slug}`);
+  await page.getByLabel("Your suggestion").fill("Fried rice");
+  await page.getByRole("button", { name: "Send suggestion" }).click();
+  await expect(page.getByText("Pending review")).toBeVisible();
+  await expect(page.getByRole("radio", { name: "Fried rice" })).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByText("Pending review")).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+});
