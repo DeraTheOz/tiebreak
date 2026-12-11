@@ -4,13 +4,21 @@ import { createHash } from "node:crypto";
 import { Ratelimit } from "@upstash/ratelimit";
 import { Redis } from "@upstash/redis";
 
-type PublicOperation = "read" | "guest" | "ballot" | "ballotGuest";
+type PublicOperation =
+  | "read"
+  | "guest"
+  | "ballot"
+  | "ballotGuest"
+  | "suggestionGuest"
+  | "suggestionRead";
 
 const limits: Record<PublicOperation, number> = {
   read: 1_000_000,
   guest: 10_000,
   ballot: 30_000,
   ballotGuest: 60,
+  suggestionGuest: 5,
+  suggestionRead: 1_200,
 };
 const limiters = new Map<PublicOperation, Ratelimit>();
 
@@ -29,7 +37,10 @@ export async function checkPublicRateLimit(
   if (!limiter) {
     limiter = new Ratelimit({
       redis: Redis.fromEnv(),
-      limiter: Ratelimit.slidingWindow(limits[operation], "1 h"),
+      limiter: Ratelimit.slidingWindow(
+        limits[operation],
+        operation === "suggestionGuest" ? "10 m" : "1 h",
+      ),
       prefix: `tiebreak:public:${operation}:v2`,
       analytics: false,
       timeout: 3000,

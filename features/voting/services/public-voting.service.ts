@@ -15,10 +15,7 @@ import {
   createParticipant,
   createRoundParticipant,
 } from "@/features/participants/repositories/participants.repository";
-import {
-  deriveGuestHash,
-  validGuestCredential,
-} from "@/features/participants/utils/guest-credential";
+import { guestHashForPoll } from "@/features/participants/utils/guest-credential";
 import {
   findBallot,
   listBallotSelections,
@@ -49,15 +46,6 @@ export class PublicVotingError extends Error {
 
 const validSlug = (value: string) => /^[A-Za-z0-9_-]{24}$/.test(value);
 
-function guestHash(pollId: string, credential: string | undefined) {
-  if (!credential) return null;
-  const secret = process.env.GUEST_CREDENTIAL_SECRET;
-  if (!secret || secret.length < 32)
-    throw new Error("GUEST_SECRET_NOT_CONFIGURED");
-  if (!validGuestCredential(credential, secret)) return null;
-  return deriveGuestHash(pollId, credential!, secret);
-}
-
 async function projectCurrent(
   tx: Transaction,
   poll: NonNullable<Awaited<ReturnType<typeof findPollBySlug>>>,
@@ -66,7 +54,7 @@ async function projectCurrent(
   credential: string | undefined,
 ) {
   const options = await listRoundOptions(tx, round.id);
-  const hash = guestHash(poll.id, credential);
+  const hash = guestHashForPoll(poll.id, credential);
   const participant = hash ? await findParticipant(tx, poll.id, hash) : null;
   const ownBallot = participant
     ? await findBallot(tx, round.id, participant.id)
@@ -182,7 +170,7 @@ async function projectCurrent(
           : null,
       canVote,
       canChangeVote,
-      canSuggest: !closed && round.allowSuggestions,
+      canSuggest: !closed && round.allowSuggestions && options.length < 10,
     },
     results,
   };
@@ -221,7 +209,7 @@ export async function initializeGuest(
   const poll = await findPollBySlug(database, slug);
   if (!poll) throw new PublicVotingError("NOT_FOUND", 404);
 
-  const hash = guestHash(poll.id, credential);
+  const hash = guestHashForPoll(poll.id, credential);
   if (!hash) throw new PublicVotingError("GUEST_REQUIRED", 401);
 
   await inPollTransaction(
@@ -250,7 +238,7 @@ export async function submitPublicBallot(
   const poll = await findPollBySlug(database, slug);
   if (!poll) throw new PublicVotingError("NOT_FOUND", 404);
 
-  const hash = guestHash(poll.id, credential);
+  const hash = guestHashForPoll(poll.id, credential);
   if (!hash) throw new PublicVotingError("GUEST_REQUIRED", 401);
 
   const input = parsed.data;

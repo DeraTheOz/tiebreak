@@ -5,7 +5,7 @@ import { configuredAppOrigin } from "./app-origin";
 import { checkPublicRateLimit } from "./public-rate-limit";
 
 export async function publicRateResponse(
-  operation: "read" | "guest" | "ballot" | "ballotGuest",
+  operation: "read" | "guest" | "ballot" | "ballotGuest" | "suggestionGuest" | "suggestionRead",
   scope: string,
   requestId: string,
 ) {

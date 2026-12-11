@@ -50,6 +50,20 @@ export async function listRoundOptions(executor: DbExecutor, roundId: string) {
     .orderBy(roundOptions.position);
 }
 
+export async function appendRoundOption(
+  executor: DbExecutor,
+  input: {
+    publicId: string;
+    roundId: string;
+    label: string;
+    normalizedLabel: string;
+    position: number;
+  },
+) {
+  const rows = await executor.insert(roundOptions).values(input).returning();
+  return rows[0];
+}
+
 export async function markRoundClosed(
   tx: Transaction,
   roundId: string,

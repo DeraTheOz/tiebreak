@@ -45,3 +45,13 @@ export function validGuestCredential(
   const expected = signature(token, secret);
   return timingSafeEqual(Buffer.from(supplied), Buffer.from(expected));
 }
+
+/** Invalid or absent cookies never resolve to a participant; configuration failures stay visible. */
+export function guestHashForPoll(pollId: string, credential: string | undefined) {
+  if (!credential) return null;
+  const secret = process.env.GUEST_CREDENTIAL_SECRET;
+  if (!secret || secret.length < 32) throw new Error("GUEST_SECRET_NOT_CONFIGURED");
+  return validGuestCredential(credential, secret)
+    ? deriveGuestHash(pollId, credential, secret)
+    : null;
+}
