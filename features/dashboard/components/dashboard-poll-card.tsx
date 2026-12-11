@@ -48,6 +48,11 @@ export function DashboardPollCard({ poll }: { poll: DashboardPoll }) {
       <div className="mt-5 flex flex-wrap items-start gap-3">
         <CopyPollLinkButton url={poll.publicUrl} question={poll.question} />
         <Link
+          href={`/dashboard/polls/${poll.pollId}`}
+          className="inline-flex min-h-11 items-center font-bold text-brand underline">
+          Manage poll
+        </Link>
+        <Link
           href={`/dashboard/polls/${poll.pollId}/published`}
           className="inline-flex min-h-11 items-center font-bold text-brand underline">
           Share details

@@ -10,6 +10,7 @@ import { usePublicVoting } from "../hooks/use-public-voting";
 import { VotingOption } from "./voting-option";
 import { ResultRow } from "./result-row";
 import { AvatarPicker } from "./avatar-picker";
+import { SuggestionForm } from "@/features/suggestions/components/suggestion-form";
 
 export function PublicPollScreen({
   slug,
@@ -249,10 +250,14 @@ export function PublicPollScreen({
           </>
         )}
       </section>
-      {round.config.allowSuggestions && !closed && (
-        <p className="mt-6 text-sm text-muted">
-          Option suggestions will be available in a future update.
-        </p>
+      {round.config.allowSuggestions && (
+        <SuggestionForm
+          slug={slug}
+          roundId={round.id}
+          canSuggest={viewer.canSuggest && round.options.length < 10}
+          closed={closed}
+          optionCount={round.options.length}
+        />
       )}
       <footer className="mt-10 border-t border-border pt-6 text-sm text-muted">
         Make your own group poll with{" "}

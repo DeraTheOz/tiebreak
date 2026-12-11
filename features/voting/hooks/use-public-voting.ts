@@ -54,6 +54,7 @@ export function usePublicVoting(slug: string) {
     void initializePublicGuest(slug)
       .then(() => {
         queryClient.removeQueries({ queryKey: ["public", slug] });
+        queryClient.removeQueries({ queryKey: ["guest", slug] });
         setViewerEpoch(crypto.randomUUID());
         setGuestReady(true);
         setGuestError(null);
@@ -223,6 +224,7 @@ export function usePublicVoting(slug: string) {
         void initializePublicGuest(slug)
           .then(() => {
             queryClient.removeQueries({ queryKey: ["public", slug] });
+            queryClient.removeQueries({ queryKey: ["guest", slug] });
             setViewerEpoch(crypto.randomUUID());
             setGuestReady(true);
           })
